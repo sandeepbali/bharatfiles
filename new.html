@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Bharat Files Initiative</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;800&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Custom Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Cinzel', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        bharat: {
+                            dark: '#0a0b10',
+                            blue: '#142c44', // Derived from logo
+                            gold: '#d2825c', // Derived from logo
+                            light: '#f4f1ea',
+                            muted: '#a3a3a3'
+                        }
+                    },
+                    backgroundImage: {
+                        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base & Custom Cursor */
+        body {
+            background-color: #0a0b10;
+            color: #f4f1ea;
+            overflow-x: hidden;
+            cursor: none; /* Hide default cursor */
+        }
+
+        ::selection {
+            background-color: #d2825c;
+            color: #0a0b10;
+        }
+
+        .custom-cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: rgba(210, 130, 92, 0.5);
+            backdrop-filter: blur(2px);
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s, background-color 0.3s;
+            mix-blend-mode: difference;
+        }
+
+        .custom-cursor.hovering {
+            width: 60px;
+            height: 60px;
+            background-color: rgba(244, 241, 234, 1);
+            mix-blend-mode: difference;
+        }
+
+        /* Film Grain / Noise Overlay */
+        .noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.04;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Scroll Reveal Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0b10;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #142c44;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d2825c;
+        }
+
+        /* Archive Card Hover Effects */
+        .archive-card {
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .archive-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(210, 130, 92, 0.05), transparent);
+            transition: left 0.7s;
+        }
+
+        .archive-card:hover {
+            transform: translateY(-5px);
+            border-color: #d2825c;
+            box-shadow: 0 10px 30px -10px rgba(210, 130, 92, 0.1);
+        }
+
+        .archive-card:hover::before {
+            left: 100%;
+        }
+
+        .archive-card i {
+            transition: transform 0.3s ease;
+        }
+
+        .archive-card:hover i {
+            transform: translateX(5px) scale(1.1);
+            color: #d2825c;
+        }
+
+        /* Ambient Background Glow */
+        .ambient-glow {
+            position: absolute;
+            width: 60vw;
+            height: 60vw;
+            background: radial-gradient(circle, rgba(20,44,68,0.3) 0%, rgba(10,11,16,0) 70%);
+            border-radius: 50%;
+            top: -20%;
+            left: -10%;
+            z-index: -1;
+            pointer-events: none;
+            filter: blur(60px);
+        }
+        
+        .ambient-glow.right {
+            top: auto;
+            bottom: -20%;
+            left: auto;
+            right: -10%;
+            background: radial-gradient(circle, rgba(210,130,92,0.1) 0%, rgba(10,11,16,0) 70%);
+        }
+
+        /* Image treatment */
+        .founder-img-wrapper {
+            position: relative;
+        }
+        .founder-img-wrapper::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border: 1px solid #d2825c;
+            transform: translate(15px, 15px);
+            z-index: -1;
+            transition: transform 0.5s ease;
+        }
+        .founder-img-wrapper:hover::after {
+            transform: translate(20px, 20px);
+        }
+        .founder-img {
+            filter: grayscale(80%) contrast(1.1);
+            transition: filter 0.5s ease;
+        }
+        .founder-img-wrapper:hover .founder-img {
+            filter: grayscale(0%) contrast(1.1);
+        }
+
+    </style>
+</head>
+<body class="antialiased font-sans selection:bg-bharat-gold selection:text-bharat-dark">
+
+    <div class="custom-cursor" id="cursor"></div>
+    <div class="noise-overlay"></div>
+    
+    <!-- Hero Section -->
+    <header class="relative min-h-screen flex flex-col items-center justify-center pt-20 pb-10 px-6 overflow-hidden">
+        <div class="ambient-glow"></div>
+        
+        <!-- Navigation / Logo -->
+        <nav class="absolute top-0 w-full p-8 flex justify-center z-10 reveal">
+            <img src="logo.png" alt="The Bharat Files Logo" class="h-20 md:h-28 object-contain hover-trigger" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <h1 class="text-3xl font-serif tracking-widest text-bharat-gold hidden">THE BHARAT FILES</h1>
+        </nav>
+
+        <div class="text-center z-10 max-w-5xl mx-auto mt-20">
+            <p class="text-bharat-gold font-sans tracking-[0.3em] uppercase text-sm mb-6 reveal reveal-delay-1">An Initiative For Truth</p>
+            <h2 class="text-5xl md:text-7xl lg:text-8xl font-serif font-semibold leading-tight mb-8 reveal reveal-delay-2">
+                Uncovering The <br>
+                <span class="italic text-transparent bg-clip-text bg-gradient-to-r from-bharat-light via-bharat-gold to-bharat-light">Real Narrative</span>
+            </h2>
+            <p class="text-lg md:text-xl font-light text-bharat-muted max-w-2xl mx-auto mb-16 reveal reveal-delay-3 leading-relaxed">
+                A rigorous pursuit of historical documents to counter biased education and political propaganda, revealing the authentic history of India.
+            </p>
+            
+            <div class="reveal reveal-delay-3">
+                <a href="#mission" class="hover-trigger inline-flex items-center gap-3 text-sm font-medium uppercase tracking-widest pb-2 border-b border-bharat-gold text-bharat-light hover:text-bharat-gold transition-colors duration-300">
+                    Discover the Mission <i class="ph ph-arrow-down text-lg"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 flex flex-col items-center opacity-50 animate-pulse">
+            <div class="w-[1px] h-16 bg-gradient-to-b from-transparent via-bharat-gold to-transparent"></div>
+        </div>
+    </header>
+
+    <!-- The Mission Section -->
+    <section id="mission" class="relative py-32 px-6 md:px-12 lg:px-24 border-t border-white/5">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
+                <div class="order-2 lg:order-1 reveal">
+                    <h3 class="text-4xl md:text-5xl font-serif mb-8 text-bharat-light relative">
+                        Beyond the <br>Propaganda.
+                        <span class="absolute -top-10 -left-10 text-9xl text-white/5 font-serif select-none z-[-1]">01</span>
+                    </h3>
+                    <div class="space-y-6 text-lg text-bharat-muted font-light leading-relaxed">
+                        <p>
+                            For decades, the Indian education system has been subjected to historical revisionism. Political agendas have overshadowed factual accuracy, leading to a generation disconnected from their true heritage.
+                        </p>
+                        <p>
+                            <strong class="text-bharat-light font-normal">The Bharat Files Initiative</strong> is not an opinion piece. It is a massive undertaking to digitize, translate, and present primary historical documents. We believe that history belongs to the people, and truth is found in the archives, not in state-sponsored textbooks.
+                        </p>
+                    </div>
+                </div>
+                <div class="order-1 lg:order-2 relative reveal reveal-delay-1 h-[400px] lg:h-[600px] border border-white/5 bg-[#0a0b10] p-4 flex items-center justify-center overflow-hidden group">
+                    <!-- Subtle background grid -->
+                    <div class="absolute inset-0 opacity-[0.03]" style="background-image: radial-gradient(#d2825c 1px, transparent 1px); background-size: 24px 24px;"></div>
+                    
+                    <div class="absolute inset-0 bg-gradient-to-tr from-bharat-blue/20 to-transparent transition-opacity duration-700 z-10"></div>
+                    
+                    <!-- Document Stack -->
+                    <div class="relative w-[85%] h-[80%] md:w-[70%] md:h-[75%] z-20">
+                        <!-- Page 3 (Bottom) -->
+                        <div class="absolute inset-0 bg-[#0f1118] border border-white/5 shadow-2xl transform -rotate-6 translate-x-2 translate-y-4 transition-all duration-700 ease-out group-hover:-rotate-12 group-hover:-translate-x-8 group-hover:translate-y-8 flex flex-col p-6">
+                            <div class="space-y-4 mt-8 opacity-20">
+                                <div class="w-full h-1.5 bg-white rounded"></div>
+                                <div class="w-5/6 h-1.5 bg-white rounded"></div>
+                                <div class="w-4/6 h-1.5 bg-white rounded"></div>
+                            </div>
+                        </div>
+
+                        <!-- Page 2 (Middle) -->
+                        <div class="absolute inset-0 bg-[#14161f] border border-white/10 shadow-2xl transform rotate-3 -translate-x-2 -translate-y-2 transition-all duration-700 ease-out group-hover:rotate-6 group-hover:translate-x-8 group-hover:-translate-y-4 p-6">
+                             <!-- Stamp -->
+                             <div class="absolute right-6 bottom-16 w-20 h-20 rounded-full border-2 border-bharat-gold/30 flex items-center justify-center transform -rotate-12 opacity-40">
+                                 <div class="w-16 h-16 rounded-full border border-bharat-gold/30 border-dashed flex items-center justify-center">
+                                    <span class="text-[9px] text-bharat-gold tracking-widest text-center leading-tight font-serif">ARCHIVED<br>MATERIAL</span>
+                                 </div>
+                             </div>
+                        </div>
+
+                        <!-- Page 1 (Top) -->
+                        <div class="absolute inset-0 bg-[#1a1d27] border border-bharat-gold/30 shadow-2xl transform -rotate-1 transition-all duration-700 ease-out group-hover:rotate-0 group-hover:scale-[1.02] p-6 md:p-8 flex flex-col backdrop-blur-sm">
+                            <!-- Top content -->
+                            <div class="flex justify-between items-start mb-6 border-b border-white/10 pb-4">
+                                <div class="text-[10px] md:text-xs font-mono text-bharat-gold/80 tracking-[0.2em] uppercase">Declassified Dossier</div>
+                                <div class="text-[10px] font-mono text-bharat-muted/50">ID: BF-77A09</div>
+                            </div>
+                            
+                            <!-- Redacted Title -->
+                            <div class="w-4/5 h-8 bg-[#0a0b10] mb-8 flex items-center px-2">
+                                <div class="w-full h-full bg-[repeating-linear-gradient(45deg,transparent,transparent_2px,rgba(255,255,255,0.05)_2px,rgba(255,255,255,0.05)_4px)]"></div>
+                            </div>
+
+                            <!-- Paragraphs -->
+                            <div class="space-y-4 flex-grow opacity-60">
+                                <div class="w-full h-2 bg-white/20 rounded-sm"></div>
+                                <div class="w-full h-2 bg-white/20 rounded-sm"></div>
+                                <div class="w-11/12 h-2 bg-white/20 rounded-sm"></div>
+                                <div class="w-full h-2 bg-white/20 rounded-sm"></div>
+                                <div class="w-4/5 h-2 bg-white/20 rounded-sm"></div>
+                                
+                                <div class="pt-6 space-y-4">
+                                    <div class="w-full h-2 bg-white/20 rounded-sm"></div>
+                                    <div class="w-5/6 h-2 bg-white/20 rounded-sm"></div>
+                                    <!-- Highlighted line -->
+                                    <div class="w-3/4 h-2 bg-bharat-gold/60 rounded-sm shadow-[0_0_10px_rgba(210,130,92,0.4)]"></div>
+                                </div>
+                            </div>
+
+                            <div class="mt-auto pt-6 flex justify-between items-end">
+                                <!-- Seal -->
+                                <div class="w-12 h-12 rounded-full border border-bharat-gold/40 bg-bharat-gold/5 flex items-center justify-center">
+                                    <i class="ph ph-fingerprint text-2xl text-bharat-gold/80"></i>
+                                </div>
+                                <div class="text-xs text-bharat-gold font-serif uppercase tracking-widest text-right">Veritas Vos Liberabit</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- The Archives / Projects Section -->
+    <section class="relative py-32 px-6 md:px-12 lg:px-24 bg-[#0d0e15]">
+        <div class="ambient-glow right"></div>
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-16 reveal">
+                <div>
+                    <h3 class="text-4xl md:text-5xl font-serif mb-4 text-bharat-light relative">
+                        The Chronicles
+                        <span class="absolute -top-10 -left-6 text-9xl text-white/5 font-serif select-none z-[-1]">02</span>
+                    </h3>
+                    <p class="text-bharat-muted max-w-lg">Dedicated repositories of primary sources and unvarnished facts concerning key figures in Indian history.</p>
+                </div>
+                <div class="mt-6 md:mt-0 text-sm tracking-widest text-bharat-gold uppercase font-serif">15 Dossiers Active</div>
+            </div>
+
+            <!-- Websites Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="websites-grid">
+                <!-- Dynamically populated via JS to keep HTML clean, or hardcoded for immediate rendering -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Founder Section -->
+    <section class="relative py-32 px-6 md:px-12 lg:px-24 border-t border-white/5 overflow-hidden">
+        <div class="max-w-6xl mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-24 items-center">
+                
+                <div class="lg:col-span-5 reveal relative">
+                    <div class="founder-img-wrapper">
+                        <img src="digant.png" alt="Digant Sharma" class="founder-img w-full h-auto aspect-[4/5] object-cover shadow-2xl" onerror="this.src='https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=800&auto=format&fit=crop';">
+                    </div>
+                    <div class="absolute -bottom-6 -left-6 bg-bharat-dark border border-bharat-gold p-4 z-10 hidden md:block">
+                        <p class="font-serif text-bharat-gold text-lg">Founder</p>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 reveal reveal-delay-1">
+                    <h3 class="text-4xl md:text-6xl font-serif mb-2 text-bharat-light">Digant Sharma</h3>
+                    <p class="text-bharat-gold tracking-widest uppercase text-sm mb-8">The Architect of Truth</p>
+                    
+                    <div class="space-y-6 text-lg text-bharat-muted font-light leading-relaxed mb-10">
+                        <p>
+                            Digant Sharma initiated The Bharat Files with a singular vision: to democratize access to authentic historical records. Recognizing the deep-seated biases in mainstream historical narratives, he assembled a methodology focused purely on primary documentation.
+                        </p>
+                        <p>
+                            Through meticulous research and an unwavering commitment to facts, his work challenges established dogmas and invites every Indian to discover their unadulterated past.
+                        </p>
+                    </div>
+
+                    <a href="https://digantsharma.com" target="_blank" rel="noopener noreferrer" class="hover-trigger inline-flex items-center gap-4 bg-bharat-blue text-white px-8 py-4 uppercase tracking-widest text-sm font-medium hover:bg-bharat-gold hover:text-bharat-dark transition-all duration-300">
+                        Visit Founder's Site <i class="ph ph-arrow-up-right text-xl"></i>
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-black py-12 px-6 border-t border-white/10">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="flex items-center gap-4">
+                 <img src="logo.png" alt="Logo" class="h-8 opacity-50 grayscale" onerror="this.style.display='none';">
+                 <span class="font-serif text-bharat-muted text-sm">© 2026 The Bharat Files</span>
+            </div>
+            
+            <div class="text-sm text-bharat-muted font-light text-center md:text-right">
+                Developed and managed by 
+                <a href="https://www.creaadesigns.com/" target="_blank" rel="noopener noreferrer" class="hover-trigger text-bharat-light border-b border-white/20 hover:border-bharat-gold hover:text-bharat-gold transition-colors pb-0.5 ml-1">
+                    Creea Designs
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        // 1. Data for Websites
+        const websites = [
+            { url: "bahadurshahzafar.com", name: "Bahadur Shah Zafar" },
+            { url: "sikandarlodi.com", name: "Sikandar Lodi" },
+            { url: "ghiyasuddintughlaq.com", name: "Ghiyasuddin Tughlaq" },
+            { url: "aurangzebalamgir.com", name: "Aurangzeb Alamgir" },
+            { url: "muhammadbinqasim.com", name: "Muhammad bin Qasim" },
+            { url: "bahlullodi.com", name: "Bahlul Lodi" },
+            { url: "ibrahimlodi.com", name: "Ibrahim Lodi" },
+            { url: "sabuktigin.com", name: "Sabuktigin" },
+            { url: "firozshahtughlaq.com", name: "Firoz Shah Tughlaq" },
+            { url: "mahmudofghazni.com", name: "Mahmud of Ghazni" },
+            { url: "qutbuddinaibak.com", name: "Qutbuddin Aibak" },
+            { url: "muhammadghori.com", name: "Muhammad Ghori" },
+            { url: "khwajajahansayyid.com", name: "Khwaja Jahan Sayyid" },
+            { url: "muhammadbintughlaq.com", name: "Muhammad bin Tughlaq" },
+            { url: "alauddinkhilji.com", name: "Alauddin Khilji" }
+        ];
+
+        // 2. Populate Websites Grid
+        const gridContainer = document.getElementById('websites-grid');
+        websites.forEach((site, index) => {
+            // Calculate a staggered delay for animations
+            const delayClass = `reveal-delay-${(index % 3) + 1}`;
+            
+            const cardHTML = `
+                <a href="http://${site.url}" target="_blank" rel="noopener noreferrer" 
+                   class="archive-card hover-trigger reveal ${delayClass} block border border-white/10 bg-[#12141d] p-8 h-full flex flex-col justify-between group">
+                    <div>
+                        <div class="text-bharat-gold/50 text-xs font-mono mb-4">ARCHIVE NO. ${String(index + 1).padStart(2, '0')}</div>
+                        <h4 class="text-xl md:text-2xl font-serif text-bharat-light group-hover:text-white transition-colors">${site.name}</h4>
+                    </div>
+                    <div class="mt-8 flex items-center justify-between text-sm text-bharat-muted group-hover:text-bharat-gold transition-colors">
+                        <span class="font-mono truncate mr-4">${site.url}</span>
+                        <i class="ph ph-arrow-right text-xl"></i>
+                    </div>
+                </a>
+            `;
+            gridContainer.innerHTML += cardHTML;
+        });
+
+        // 3. Custom Cursor Logic
+        const cursor = document.getElementById('cursor');
+        const hoverTriggers = document.querySelectorAll('.hover-trigger, a, button');
+
+        // Check if device is touch-based to disable custom cursor
+        const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+
+        if (!isTouchDevice) {
+            document.addEventListener('mousemove', (e) => {
+                cursor.style.left = e.clientX + 'px';
+                cursor.style.top = e.clientY + 'px';
+            });
+
+            hoverTriggers.forEach(trigger => {
+                trigger.addEventListener('mouseenter', () => cursor.classList.add('hovering'));
+                trigger.addEventListener('mouseleave', () => cursor.classList.remove('hovering'));
+            });
+            
+            // Hide cursor when leaving window
+            document.addEventListener('mouseout', (e) => {
+                if(e.relatedTarget === null) {
+                    cursor.style.opacity = '0';
+                }
+            });
+            document.addEventListener('mouseover', () => {
+                cursor.style.opacity = '1';
+            });
+        } else {
+            cursor.style.display = 'none';
+            document.body.style.cursor = 'auto';
+        }
+
+        // 4. Scroll Reveal Logic (Intersection Observer)
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.15
+        };
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    // Optional: Stop observing once revealed
+                    // observer.unobserve(entry.target); 
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => {
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
